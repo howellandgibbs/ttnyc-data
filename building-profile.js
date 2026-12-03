@@ -179,12 +179,17 @@ async function hpdComplaints(building) {
       $select: 'count(distinct complaint_id) AS complaints',
       $where: `bbl=${building.bbl} AND complaint_status='OPEN'`,
     }),
-    // Grouped by bbl on purpose: the plain max() took 36 and 89 seconds at
-    // 98-09 64 Road in testing, while this form took 1.5 to 2.4.
+    // The newest row, not max(). The plain max() took 36 and 89 seconds at
+    // 98-09 64 Road, and even grouped by bbl it took 19 to 35 seconds at
+    // 20 Richman Plaza on 2026-12-03, longer than the request timeout. Sorting
+    // newest first and taking one row gave the same date on all 23 validation
+    // buildings, and 30 of 31 tries answered within 5 seconds. Empty dates are
+    // left out so that they cannot sort first.
     socrata('ygpa-z7cr', {
-      $select: 'bbl, max(received_date) AS latest',
-      $where: `bbl=${building.bbl}`,
-      $group: 'bbl',
+      $select: 'received_date AS latest',
+      $where: `bbl=${building.bbl} AND received_date IS NOT NULL`,
+      $order: 'received_date DESC',
+      $limit: '1',
     }),
     socrata('ygpa-z7cr', {
       $select: 'count(distinct complaint_id) AS complaints',
