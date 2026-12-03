@@ -1,7 +1,7 @@
 {
-  "pulledOn": "2026-11-12",
+  "pulledOn": "2026-12-03",
   "about": "Expected counts for the 23 validation buildings in the project brief. Pulled directly from NYC Open Data by pull-baseline.mjs, not through building-profile.js, so the two can check each other. Same numbers as the \"Validation buildings\" tab of the brief.",
-  "tolerance": "Zero must match exactly. Any other count passes within 10% or 5, whichever is larger. BBL and BIN from GeoSearch must match exactly. unitsRes and yearBuilt are recorded but not checked, because building-profile.js does not return them.",
+  "tolerance": "Zero must match exactly. Any other count passes within 10% or 5, whichever is larger. BBL and BIN from GeoSearch must match exactly. unitsRes and yearBuilt are recorded but not checked yet, although building-profile.js returns them in its pluto section since pull request #16.",
   "buildings": [
     {
       "set": "worst",
@@ -11,14 +11,14 @@
       "unitsRes": 321,
       "yearBuilt": 1965,
       "expected": {
-        "hpdOpenA": 132,
-        "hpdOpenB": 757,
-        "hpdOpenC": 373,
-        "complaintsLast12Months": 502,
-        "litigationCases": 96,
+        "hpdOpenA": 108,
+        "hpdOpenB": 671,
+        "hpdOpenC": 337,
+        "complaintsLast12Months": 559,
+        "litigationCases": 97,
         "harassmentFindings": 0,
         "residentialEvictions": 50,
-        "ecbActive": 64
+        "ecbActive": 66
       }
     },
     {
@@ -29,10 +29,10 @@
       "unitsRes": 36,
       "yearBuilt": 1912,
       "expected": {
-        "hpdOpenA": 132,
-        "hpdOpenB": 498,
-        "hpdOpenC": 298,
-        "complaintsLast12Months": 59,
+        "hpdOpenA": 131,
+        "hpdOpenB": 499,
+        "hpdOpenC": 286,
+        "complaintsLast12Months": 45,
         "litigationCases": 32,
         "harassmentFindings": 0,
         "residentialEvictions": 1,
@@ -49,8 +49,8 @@
       "expected": {
         "hpdOpenA": 56,
         "hpdOpenB": 247,
-        "hpdOpenC": 291,
-        "complaintsLast12Months": 96,
+        "hpdOpenC": 288,
+        "complaintsLast12Months": 91,
         "litigationCases": 45,
         "harassmentFindings": 0,
         "residentialEvictions": 19,
@@ -66,9 +66,9 @@
       "yearBuilt": 1931,
       "expected": {
         "hpdOpenA": 63,
-        "hpdOpenB": 243,
-        "hpdOpenC": 259,
-        "complaintsLast12Months": 55,
+        "hpdOpenB": 248,
+        "hpdOpenC": 250,
+        "complaintsLast12Months": 60,
         "litigationCases": 24,
         "harassmentFindings": 0,
         "residentialEvictions": 2,
@@ -84,9 +84,9 @@
       "yearBuilt": 1961,
       "expected": {
         "hpdOpenA": 64,
-        "hpdOpenB": 263,
+        "hpdOpenB": 251,
         "hpdOpenC": 239,
-        "complaintsLast12Months": 21,
+        "complaintsLast12Months": 20,
         "litigationCases": 21,
         "harassmentFindings": 0,
         "residentialEvictions": 12,
@@ -176,7 +176,7 @@
         "hpdOpenA": 0,
         "hpdOpenB": 0,
         "hpdOpenC": 0,
-        "complaintsLast12Months": 2,
+        "complaintsLast12Months": 1,
         "litigationCases": 0,
         "harassmentFindings": 0,
         "residentialEvictions": 0,
@@ -198,7 +198,7 @@
         "litigationCases": 0,
         "harassmentFindings": 0,
         "residentialEvictions": 0,
-        "ecbActive": 4
+        "ecbActive": 10
       }
     },
     {
@@ -245,14 +245,14 @@
       "unitsRes": 0,
       "yearBuilt": 0,
       "expected": {
-        "hpdOpenA": 476,
-        "hpdOpenB": 2366,
-        "hpdOpenC": 887,
-        "complaintsLast12Months": 817,
+        "hpdOpenA": 511,
+        "hpdOpenB": 2349,
+        "hpdOpenC": 909,
+        "complaintsLast12Months": 831,
         "litigationCases": 220,
         "harassmentFindings": 0,
         "residentialEvictions": 0,
-        "ecbActive": 97
+        "ecbActive": 99
       }
     },
     {
@@ -263,13 +263,13 @@
       "unitsRes": 1654,
       "yearBuilt": 1973,
       "expected": {
-        "hpdOpenA": 178,
-        "hpdOpenB": 488,
-        "hpdOpenC": 280,
-        "complaintsLast12Months": 643,
+        "hpdOpenA": 163,
+        "hpdOpenB": 492,
+        "hpdOpenC": 294,
+        "complaintsLast12Months": 646,
         "litigationCases": 351,
         "harassmentFindings": 0,
-        "residentialEvictions": 393,
+        "residentialEvictions": 396,
         "ecbActive": 3
       }
     },
@@ -284,8 +284,8 @@
         "hpdOpenA": 21,
         "hpdOpenB": 40,
         "hpdOpenC": 13,
-        "complaintsLast12Months": 88,
-        "litigationCases": 17,
+        "complaintsLast12Months": 80,
+        "litigationCases": 18,
         "harassmentFindings": 0,
         "residentialEvictions": 88,
         "ecbActive": 2
@@ -338,7 +338,7 @@
         "hpdOpenA": 8,
         "hpdOpenB": 58,
         "hpdOpenC": 16,
-        "complaintsLast12Months": 75,
+        "complaintsLast12Months": 74,
         "litigationCases": 1,
         "harassmentFindings": 0,
         "residentialEvictions": 0,
@@ -353,11 +353,11 @@
       "unitsRes": 1021,
       "yearBuilt": 2015,
       "expected": {
-        "hpdOpenA": 15,
-        "hpdOpenB": 36,
-        "hpdOpenC": 20,
-        "complaintsLast12Months": 200,
-        "litigationCases": 15,
+        "hpdOpenA": 25,
+        "hpdOpenB": 39,
+        "hpdOpenC": 24,
+        "complaintsLast12Months": 214,
+        "litigationCases": 16,
         "harassmentFindings": 0,
         "residentialEvictions": 14,
         "ecbActive": 4
@@ -371,7 +371,7 @@
       "unitsRes": 132,
       "yearBuilt": 1989,
       "expected": {
-        "hpdOpenA": 22,
+        "hpdOpenA": 21,
         "hpdOpenB": 33,
         "hpdOpenC": 3,
         "complaintsLast12Months": 10,
@@ -392,7 +392,7 @@
         "hpdOpenA": 18,
         "hpdOpenB": 41,
         "hpdOpenC": 3,
-        "complaintsLast12Months": 4,
+        "complaintsLast12Months": 5,
         "litigationCases": 1,
         "harassmentFindings": 1,
         "residentialEvictions": 0,
@@ -407,10 +407,10 @@
       "unitsRes": 116,
       "yearBuilt": 1983,
       "expected": {
-        "hpdOpenA": 9,
-        "hpdOpenB": 80,
-        "hpdOpenC": 25,
-        "complaintsLast12Months": 99,
+        "hpdOpenA": 10,
+        "hpdOpenB": 93,
+        "hpdOpenC": 26,
+        "complaintsLast12Months": 115,
         "litigationCases": 17,
         "harassmentFindings": 0,
         "residentialEvictions": 1,
