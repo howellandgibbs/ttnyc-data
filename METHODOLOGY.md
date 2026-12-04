@@ -1,7 +1,7 @@
 # Methodology
 
 Author: Felix Suwarno
-Last updated: 2026-11-18
+Last updated: 2026-12-04
 
 This file explains two things: the building information that the website looks up for each building, and the Housing Court cases by ZIP code table. The two are separate. A ZIP code count is never a fact about one building.
 
@@ -20,7 +20,7 @@ The lookup returns counts and other values worked out from the data. It never re
 ### Plain-English terms
 
 - A violation is a written finding by a city inspector that a building breaks a rule.
-- Housing Preservation and Development (HPD) violations have a class. Class A is the least serious, class B is serious, and class C is the most serious. Class I is an informational order. These meanings come from the notes in `building-profile.js`.
+- Housing Preservation and Development (HPD) violations have a class. The HPD violations dataset defines the classes in its description: Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous), and Class I (information orders). The same description says that class I violations are generally issued administratively, not after an inspection. Source: https://data.cityofnewyork.us/d/wvxf-dwi5
 - A complaint is a report made to HPD about a problem in a building. One complaint can hold several problems, so the lookup counts complaints, not problems.
 - A litigation case is a Housing Court case listed in the HPD housing litigation dataset.
 - A summons is a notice of violation that the Department of Buildings (DOB) issued and that the Environmental Control Board (ECB) judges.
@@ -47,7 +47,7 @@ Every dataset is asked for its answer at the same time. If one dataset does not 
 **HPD violations** (dataset `wvxf-dwi5`)
 - Counts all violations, the open violations, and the closed ones. Closed means every violation whose status is not Open.
 - The open total includes class I as well as classes A, B, and C. The open counts by class show class I separately.
-- Counts the open violations that the source flags as rent impairing. The source's own definition of that flag has not been compared with this project's use of it.
+- Counts the open violations that the source flags as rent impairing. The description of the `rentimpairing` column in the source says that a rent impairing violation is a condition that "constitutes, or if not promptly corrected will constitute, a fire hazard or a serious threat to the life, health or safety of occupants", and it cites New York State Multiple Dwelling Law Section 302. Source: https://data.cityofnewyork.us/d/wvxf-dwi5
 - Gives the latest inspection date of all violations, open or closed.
 - Matched on the dataset's own `bbl` column. Matching on the separate borough, block, and lot columns does not work: for 765 Lincoln Avenue it returned no rows, while the `bbl` column showed 5,082 open violations.
 - Left out: about 10,600 violation rows in the whole dataset have no `bbl` value.
@@ -87,7 +87,7 @@ Every dataset is asked for its answer at the same time. If one dataset does not 
 
 **NYCHA flag** (field `nycha`, from the NYCHA Residential Addresses list `3ub5-4ph8` and from PLUTO `64uk-42ks`)
 - Tells the site whether the building is a NYCHA building, so that the site can treat these buildings differently. The flag sits next to the BBL and the BIN in the result and not inside a section.
-- `isNycha` is true when either source matches the building's BBL: the NYCHA Residential Addresses list has a row for the BBL, or the PLUTO owner name contains "HOUSING AUTH". Each source alone misses a few NYCHA lots. Together they cover all 226 lots that have violations in the NYCHA violations dataset.
+- `isNycha` is true when either source matches the building's BBL: the NYCHA Residential Addresses list has a row for the BBL, or the PLUTO owner name contains "HOUSING AUTH". Each source alone misses a few NYCHA lots. On December 1, 2026, together they covered all 229 lots that had violations in the NYCHA violations dataset.
 - `isNycha` is false when both lookups worked and neither matched.
 - `isNycha` is null when neither source matched and at least one lookup failed, so the site knows that the building could not be checked. When one source matches and the other lookup fails, `isNycha` is true.
 - `development` is the development name from the NYCHA Residential Addresses list. It is null when that list has no match.
@@ -114,7 +114,7 @@ How the site shows NYCHA buildings has not been decided.
 - The numbers are live. Two visits on different days can give different numbers for the same building.
 - A section can fail on its own, for example when NYC Open Data is slow. A failed section holds an error message, and it is not a count of 0.
 - The NYCHA violations dataset is short: it starts in September 2025, and it has no open or closed status.
-- The meaning of the rent impairing flag and of the hazardous category codes has not been compared with the source's own definitions.
+- The meaning of the hazardous category codes has not been compared with the source's own definitions.
 
 ### Left out on purpose, and future work
 
@@ -178,7 +178,7 @@ The table has 4,340 rows: 217 ZIP codes times 10 years times 2 property groups. 
 
 ### Known gaps in this table
 
-- The ZIP code type rule is not enforced. The rule is to exclude ZIP codes used only for Post Office boxes and ZIP codes that belong to a single company or organization, and to include ZIP codes for buildings. No source of ZIP code types is used, so the build script uses only the PLUTO list of 217 ZIP codes that have at least one tax lot. The run record `ziptable_run.json` has the field `zip_type_rule_enforced`, and it is `false`. Some ZIP codes in the table may therefore be Post Office box ZIP codes or company ZIP codes. That has not been checked. The free ZIP code type list at zip-codes.com is not used, because its terms limit it to personal use. This project has not read those terms itself.
+- The ZIP code type rule is not enforced. The rule is to exclude ZIP codes used only for Post Office boxes and ZIP codes that belong to a single company or organization, and to include ZIP codes for buildings. No source of ZIP code types is used, so the build script uses only the PLUTO list of 217 ZIP codes that have at least one tax lot. The run record `ziptable_run.json` has the field `zip_type_rule_enforced`, and it is `false`. Some ZIP codes in the table may therefore be Post Office box ZIP codes or company ZIP codes. That has not been checked. The free ZIP code type list at zip-codes.com is not used, because its terms limit it to personal use. Its FAQ says the free edition is for personal use only, and that a website needs a paid edition: https://www.zip-codes.com/free-zip-code-database.asp
 - The column descriptions of the source were inferred from the column names. The official Housing Data Coalition data dictionary could not be opened, so the descriptions have not been compared with it.
 - No outside total exists to compare the counts with. The checks in the build script compare the table with other numbers produced by the same project. They show that the table agrees with itself. They do not show that the source data is correct, and they do not show that nine is the complete list of case types.
 - Filings fell sharply in 2020 and 2021. The cause is probably the eviction moratorium. That is an inference and was not checked.

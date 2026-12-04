@@ -1,7 +1,7 @@
 # Data dictionary
 
 Author: Felix Suwarno
-Last updated: 2026-11-18
+Last updated: 2026-12-04
 
 This file describes the fields that the building lookup returns, the Housing Court ZIP table, its run record, and one note about Environmental Control Board severity labels. The building lookup and the ZIP table are separate. A ZIP table count is never a fact about one building.
 
@@ -81,8 +81,8 @@ Source: dataset `wvxf-dwi5`. A row is matched when its `bbl` column equals the b
 - `total`: number. All violations at the lot.
 - `open`: number. Violations with `violationstatus` equal to Open. It includes class I as well as classes A, B, and C.
 - `closed`: number. `total` minus `open`. It counts every violation whose status is not Open.
-- `openByClass`: object. Each key is a violation class from the column `class`, and each value is the number of open violations of that class. Class A is the least serious, B is serious, C is the most serious, and I is an informational order. Class I is counted here separately, and it is part of `open`.
-- `openRentImpairing`: number. Open violations with `rentimpairing` equal to Y. The source's own definition of that flag has not been compared with this use.
+- `openByClass`: object. Each key is a violation class from the column `class`, and each value is the number of open violations of that class. The HPD violations dataset defines the classes in its description: Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous), and Class I (information orders). The same description says that class I violations are generally issued administratively, not after an inspection. Class I is counted here separately, and it is part of `open`. Source: https://data.cityofnewyork.us/d/wvxf-dwi5
+- `openRentImpairing`: number. Open violations with `rentimpairing` equal to Y. The description of the `rentimpairing` column in the source says that a rent impairing violation is a condition that "constitutes, or if not promptly corrected will constitute, a fire hazard or a serious threat to the life, health or safety of occupants", and it cites New York State Multiple Dwelling Law Section 302. Source: https://data.cityofnewyork.us/d/wvxf-dwi5
 - `latestInspectionDate`: date, or null. The latest `inspectiondate` of all violations, open or closed.
 
 ### `datasets.hpdComplaints`: HPD complaints
