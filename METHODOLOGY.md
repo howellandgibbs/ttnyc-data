@@ -1,7 +1,7 @@
 # Methodology
 
 Author: Felix Suwarno
-Last updated: 2026-12-04
+Last updated: 2026-12-17
 
 This file explains two things: the building information that the website looks up for each building, and the Housing Court cases by ZIP code table. The two are separate. A ZIP code count is never a fact about one building.
 
@@ -128,7 +128,7 @@ How the site shows NYCHA buildings has not been decided.
 
 The folder `validation` holds a check of `building-profile.js` against 23 validation buildings.
 
-- `validation/pull-baseline.mjs` asks NYC Open Data directly for the expected counts of the 23 buildings. It does not use `building-profile.js`, so the two can check each other. The expected counts are saved in `validation/validation-buildings.json`. They were last pulled on 2026-11-12. The plan is to pull them again about once a month.
+- `validation/pull-baseline.mjs` asks NYC Open Data directly for the expected counts of the 23 buildings. It does not use `building-profile.js`, so the two can check each other. The expected counts are saved in `validation/validation-buildings.json`. The field `pulledOn` in that file gives the date of the last pull. The plan is to pull them again about once a month.
 - `validation/validate.mjs` finds each building the way the site does, runs `getBuildingProfile()`, and compares the result with the expected counts.
 - A count passes if it is within 10 percent or 5 of the expected count, whichever is larger. An expected count of 0 must match exactly. The BBL and the BIN from the address search must match exactly.
 - The check compares eight numbers for each building: the open HPD violations of class A, B, and C, the complaints in the last 12 months, the litigation cases, the harassment findings, the residential evictions, and the active ECB summonses.
@@ -178,7 +178,7 @@ The table has 4,340 rows: 217 ZIP codes times 10 years times 2 property groups. 
 
 ### Known gaps in this table
 
-- The ZIP code type rule is not enforced. The rule is to exclude ZIP codes used only for Post Office boxes and ZIP codes that belong to a single company or organization, and to include ZIP codes for buildings. No source of ZIP code types is used, so the build script uses only the PLUTO list of 217 ZIP codes that have at least one tax lot. The run record `ziptable_run.json` has the field `zip_type_rule_enforced`, and it is `false`. Some ZIP codes in the table may therefore be Post Office box ZIP codes or company ZIP codes. That has not been checked. The free ZIP code type list at zip-codes.com is not used, because its terms limit it to personal use. Its FAQ says the free edition is for personal use only, and that a website needs a paid edition: https://www.zip-codes.com/free-zip-code-database.asp
+- The ZIP code type rule is not enforced. The rule is to exclude ZIP codes used only for Post Office boxes and ZIP codes that belong to a single company or organization, and to include ZIP codes for buildings. No source of ZIP code types is used, so the build script uses only the PLUTO list of 217 ZIP codes that have at least one tax lot. The run record `ziptable_run.json` has the field `zip_type_rule_enforced`, and it is `false`. Some ZIP codes in the table may therefore be Post Office box ZIP codes or company ZIP codes. That has not been checked. The free ZIP code database at zip-codes.com gives the type of each ZIP code, but this project does not use it yet. On December 1, 2026, its free edition was for personal use only. On December 17, 2026, the same page offered it under the Creative Commons Attribution 4.0 license (CC BY 4.0), which allows use on a website with credit to Zip-Codes.com: https://www.zip-codes.com/free-zip-code-database.asp
 - The column descriptions of the source were inferred from the column names. The official Housing Data Coalition data dictionary could not be opened, so the descriptions have not been compared with it.
 - No outside total exists to compare the counts with. The checks in the build script compare the table with other numbers produced by the same project. They show that the table agrees with itself. They do not show that the source data is correct, and they do not show that nine is the complete list of case types.
 - Filings fell sharply in 2020 and 2021. The cause is probably the eviction moratorium. That is an inference and was not checked.
