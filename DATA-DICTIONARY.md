@@ -1,7 +1,7 @@
 # Data dictionary
 
 Author: Felix Suwarno
-Last updated: 2026-12-04
+Last updated: 2026-12-31
 
 This file describes the fields that the building lookup returns, the Housing Court ZIP table, its run record, and one note about Environmental Control Board severity labels. The building lookup and the ZIP table are separate. A ZIP table count is never a fact about one building.
 
@@ -149,16 +149,16 @@ Source: dataset `64uk-42ks`, the Primary Land Use Tax Lot Output of the New York
 - What it describes: a neighborhood (ZIP code, meaning Zone Improvement Plan code). It never describes one building. A count in this table must never be called a building-level fact.
 - Built by: `ziptable_build.py`.
 - Source: the Housing Data Coalition extract of Office of Court Administration Housing Court records, tables `oca_index` and `oca_addresses`, at https://oca-2-dev.s3.amazonaws.com/public/.
-- Rows: 4,340, which is 217 ZIP codes times 10 years (2016 to 2025) times 2 property groups. Rows are sorted by ZIP code, then year, then property group, with `residential` first.
+- Rows: 4,280, which is 214 ZIP codes times 10 years (2016 to 2025) times 2 property groups. Rows are sorted by ZIP code, then year, then property group, with `residential` first.
 - File format: CSV (comma-separated values). It stores only text, so read `zip` as text. If a tool reads it as a number, it can drop the leading zero of a ZIP code.
 - Refresh: the table is rebuilt by running the build script. Where and how often it runs is not decided. The source extract is updated weekly according to one document and monthly according to another. This is not resolved.
-- Known gaps: see the methodology file. The most important are that the ZIP code type rule is not enforced and that the source column descriptions have not been compared with the official Housing Data Coalition dictionary.
+- Known gaps: see the methodology file. The most important are that the ZIP code type rule uses one source, Zip-Codes.com, and that the source column descriptions have not been compared with the official Housing Data Coalition dictionary.
 
 In the field entries below, "source" names the Housing Data Coalition column the value comes from. "script" means `ziptable_build.py` decides the value.
 
 ### `zip`
 - Type: text. Always 5 digits.
-- Meaning: the ZIP code of the property. It is the first 5 characters of `postalcode` from the first address row of the case. Only the 217 ZIP codes that appear on at least one New York City tax lot in PLUTO (Primary Land Use Tax Lot Output) are in the table.
+- Meaning: the ZIP code of the property. It is the first 5 characters of `postalcode` from the first address row of the case. Only ZIP codes that appear on at least one New York City tax lot in PLUTO (Primary Land Use Tax Lot Output) are in the table, except the ZIP codes that the ZIP code type rule leaves out. On 2026-12-31, PLUTO listed 217 ZIP codes, the rule left out 3 of them (11251, 11451, and 11695), and the table has 214.
 - Source: `postalcode` in `oca_addresses`, and the script.
 
 ### `year`
@@ -232,7 +232,8 @@ In the field entries below, "source" names the Housing Data Coalition column the
 - Every value except `zip` and `property_group` is a whole number made of digits only.
 - Only cases from the Bronx, Kings, New York, Queens, and Richmond County Civil Courts, the Harlem Community Justice Center, and the Red Hook Community Justice Center are counted. The Harlem Community Justice Center and the Red Hook Community Justice Center are community courts listed on the New York City Civil Court pages of the New York State courts website (https://nycourts.gov/courts/nyc/civil/communitycourts.shtml). The source data spells the second one "Redhook Community Justice Center." As of October 28, 2026, the courts website says the Harlem Community Justice Center is temporarily closed and sends cases to the New York County Civil Court at 111 Centre Street (https://www.nycourts.gov/node/160101). Both courts are counted in the table, so the ZIP code counts are not affected.
 - Cases filed in 2026 or later are not in the table.
-- Cases with a ZIP code that is not on the list of 217 are not in the table.
+- Cases with a ZIP code that is not on the PLUTO list (217 ZIP codes on 2026-12-31) are not in the table.
+- Cases with a ZIP code that the ZIP code type rule leaves out are not in the table. The rule leaves out a ZIP code that Zip-Codes.com classifies as P (only Post Office boxes) or U (a single organization).
 - The table holds no case code, no party name, no tenant name, and no address.
 
 ## Run record: `ziptable_run.json`
@@ -244,9 +245,11 @@ The build script writes this file next to `ziptable.csv`. It holds no case code.
 - the number of rows read
 - the courts used
 - the years used
-- the number of ZIP codes
+- the number of ZIP codes in the table
 - the column list
-- `zip_type_rule_enforced`, which is `true` or `false`. It is `false` today, because no source of ZIP code types has been chosen.
+- `zip_type_rule_enforced`, which is `true` or `false`. It is `true` since the build of 2026-12-31.
+- `zip_codes_excluded_by_type_rule`: the list of ZIP codes that the ZIP code type rule left out.
+- `zip_type_source`: the name of the source (the Free ZIP Code Database of Zip-Codes.com), the file the build read, the classification codes that are left out (P and U, with their meaning), the credit line, and the link to the license (CC BY 4.0).
 - the case counts: all New York City cases, cases left out because they were filed outside the years, cases left out for no address row, cases left out by the ZIP code type rule, cases left out because the ZIP code is not on the list (with the 20 largest left-out ZIP codes), cases counted, and extra address rows ignored
 - the case types that were not one of the nine
 - the list of checks that passed
