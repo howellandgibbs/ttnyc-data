@@ -1,9 +1,9 @@
 {
-  "built_at_utc": "2026-10-17T22:04:37+00:00",
-  "source_files_last_updated": "2026-10-11",
+  "built_at_utc": "2026-12-31T18:47:05+00:00",
+  "source_files_last_updated": "2026-12-27",
   "source_rows_read": {
-    "oca_index": 2366542,
-    "oca_addresses": 2367109
+    "oca_index": 2407942,
+    "oca_addresses": 2408576
   },
   "courts_used": [
     "Bronx County Civil Court",
@@ -16,9 +16,24 @@
   ],
   "first_year": 2016,
   "last_year": 2025,
-  "zip_codes_in_table": 217,
-  "zip_type_rule_enforced": false,
-  "table_rows": 4340,
+  "zip_codes_in_table": 214,
+  "zip_type_rule_enforced": true,
+  "zip_codes_excluded_by_type_rule": [
+    "11251",
+    "11451",
+    "11695"
+  ],
+  "zip_type_source": {
+    "name": "Free ZIP Code Database of Zip-Codes.com",
+    "file": "zipcodes_com_free_nyc.csv",
+    "excluded_classification_codes": {
+      "P": "P.O. boxes only",
+      "U": "a single organization"
+    },
+    "credit": "ZIP Code data from Zip-Codes.com (https://www.zip-codes.com), licensed under CC BY 4.0.",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "table_rows": 4280,
   "table_columns": [
     "zip",
     "year",
@@ -36,13 +51,13 @@
     "unclassified"
   ],
   "cases": {
-    "new_york_city_cases_all_years": 1749362,
-    "left_out_filed_outside_the_years": 106132,
-    "new_york_city_cases_inside_the_years": 1643230,
+    "new_york_city_cases_all_years": 1779179,
+    "left_out_filed_outside_the_years": 135973,
+    "new_york_city_cases_inside_the_years": 1643206,
     "left_out_no_address_row": 0,
-    "left_out_zip_excluded_by_type_rule": 0,
-    "left_out_zip_not_in_list": 1612,
-    "counted_in_the_table": 1641618,
+    "left_out_zip_excluded_by_type_rule": 2,
+    "left_out_zip_not_in_list": 1625,
+    "counted_in_the_table": 1641579,
     "extra_address_rows_ignored": 25,
     "left_out_zip_not_in_list_biggest": {
       "00000": 464,
@@ -54,8 +69,9 @@
       "11202": 26,
       "10168": 20,
       "10311": 20,
-      "19999": 16,
       "10107": 16,
+      "19999": 16,
+      "10119": 13,
       "11425": 12,
       "11380": 11,
       "11003": 9,
@@ -63,14 +79,17 @@
       "11431": 8,
       "11384": 8,
       "11200": 7,
-      "10279": 7,
-      "10174": 6
+      "10279": 7
     },
-    "left_out_zip_excluded_by_type_rule_by_zip": {},
+    "left_out_zip_excluded_by_type_rule_by_zip": {
+      "11251": 1,
+      "11451": 1
+    },
     "case_types_not_on_the_list_of_nine": {}
   },
   "checks_passed": [
     "every case followed to its end, for every year, case type, and property type",
+    "every PLUTO ZIP code found in the ZIP type file, with one Classification code that is blank, P, or U",
     "case types and unclassified add up to the total counted on its own, in every row",
     "plus commercial is at least residential, in every ZIP code and year",
     "saved file read back and equal to the rows in memory"

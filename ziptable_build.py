@@ -22,9 +22,18 @@
 # - A case with more than one address uses its first address row.
 # - The file counts only. It does not calculate rates.
 # - Felix also decided that ZIP codes for P.O. boxes and for companies are
-#   excluded, and ZIP codes for buildings are included. This rule is not
-#   enforced yet, because no source of ZIP code types has been chosen. Step 2
-#   has an empty list where the excluded ZIP codes will go.
+#   excluded, and ZIP codes for buildings are included. The ZIP code type
+#   comes from the Free ZIP Code Database of Zip-Codes.com. The rows for
+#   the 217 ZIP codes are saved in the file zipcodes_com_free_nyc.csv. A ZIP
+#   code with the Classification P (only P.O. boxes) or U (a single
+#   organization) is excluded. A ZIP code with a blank Classification is a
+#   standard ZIP code, and it is included. Step 3B reads the file.
+#
+# Credit for the ZIP code type data: ZIP Code data from Zip-Codes.com
+# (https://www.zip-codes.com), licensed under CC BY 4.0
+# (https://creativecommons.org/licenses/by/4.0/). The file
+# zipcodes_com_free_nyc.csv holds only the rows of the 217 ZIP codes, as
+# downloaded on 2026-12-29. No value in those rows was changed.
 #
 # The result is a CSV table. A CSV file is a plain text file that holds a
 # table, with one row on each line and commas between the values. The table
@@ -146,11 +155,26 @@ from pathlib import Path
 # because the table size would change without anyone deciding it.
 #
 # EXCLUDED_ZIP_CODES are the ZIP codes that the ZIP type rule removes. The
-# rule says to exclude ZIP codes for P.O. boxes and for companies. The list
-# is empty because no source of ZIP code types has been chosen yet. When it
-# is filled in, those ZIP codes get no rows, and their cases are counted as
-# left out for this reason. Every ZIP code in this list must also be in the
-# list from PLUTO, or the file stops. This catches typing mistakes.
+# rule says to exclude ZIP codes for P.O. boxes and for companies. The set
+# starts empty. Step 3B fills it from the file ZIP_TYPE_FILE_PATH. Those ZIP
+# codes get no rows, and their cases are counted as left out for this
+# reason. Every ZIP code in this set must also be in the list from PLUTO, or
+# the file stops. This catches typing mistakes.
+#
+# ZIP_TYPE_FILE_PATH is the file with the ZIP code types. It holds the rows
+# of the 217 ZIP codes from the Free ZIP Code Database of Zip-Codes.com. It
+# is in the same folder as this file. Its column Classification holds the
+# ZIP code type.
+#
+# ZIP_TYPE_EXCLUDED_CODES are the Classification codes that the ZIP type
+# rule excludes. P means a ZIP code with only P.O. boxes. U means a ZIP code
+# for a single organization. A blank Classification means a standard ZIP
+# code, and it is included. Any other code, such as M for military, stops
+# the file, because nobody has decided what to do with it.
+#
+# ZIP_TYPE_CREDIT and ZIP_TYPE_LICENSE_URL are the credit line and the
+# license link that the CC BY 4.0 license of the data asks for. They are
+# written into the run record.
 #
 # NYC_COURTS are the court names that count as New York City. The five
 # borough civil courts are certain. The two community justice centers,
@@ -185,6 +209,10 @@ ZIP_LIST_URL = (
 )
 EXPECTED_ZIP_COUNT = 217
 EXCLUDED_ZIP_CODES = set()
+ZIP_TYPE_FILE_PATH = Path(__file__).resolve().parent / "zipcodes_com_free_nyc.csv"
+ZIP_TYPE_EXCLUDED_CODES = {"P": "P.O. boxes only", "U": "a single organization"}
+ZIP_TYPE_CREDIT = "ZIP Code data from Zip-Codes.com (https://www.zip-codes.com), licensed under CC BY 4.0."
+ZIP_TYPE_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 NYC_COURTS = {
     "Bronx County Civil Court",
     "Kings County Civil Court",
@@ -255,6 +283,58 @@ def get_nyc_zip_codes():
             "Check the list, then change EXPECTED_ZIP_COUNT in step 2 if the change is right."
         )
     return zip_codes
+
+
+
+# 3B. GET THE ZIP CODES THAT THE ZIP TYPE RULE EXCLUDES
+#
+# This function reads the file zipcodes_com_free_nyc.csv. It gives back the
+# set of ZIP codes that the ZIP type rule excludes: the ZIP codes whose
+# Classification is P (only P.O. boxes) or U (a single organization).
+#
+# The function stops with a clear message in these cases:
+# - The file is missing, or it has no column ZipCode or Classification.
+# - A ZIP code from the PLUTO list has no row in the file.
+# - A ZIP code has more than one different Classification in the file.
+# - A ZIP code has a Classification that is not blank, P, or U. For example,
+#   M means military. Nobody has decided what to do with such a code.
+def get_excluded_zip_codes(nyc_zip_codes):
+    # 3B.1 Read the file and collect the Classification codes of each ZIP
+    # code. A ZIP code can have two rows, because the post office lists two
+    # city names for it. Both rows must have the same Classification.
+    codes_by_zip = {}
+    with open(ZIP_TYPE_FILE_PATH, "r", encoding="utf-8-sig", newline="") as type_file:
+        reader = csv.DictReader(type_file)
+        if reader.fieldnames is None or not {"ZipCode", "Classification"} <= set(reader.fieldnames):
+            raise ValueError(f"{ZIP_TYPE_FILE_PATH.name} has no column ZipCode or no column Classification.")
+        for row in reader:
+            zip_code = (row["ZipCode"] or "").strip()
+            code = (row["Classification"] or "").strip()
+            codes_by_zip.setdefault(zip_code, set()).add(code)
+
+
+
+    # 3B.2 Every ZIP code of the PLUTO list must be in the file.
+    missing = sorted(nyc_zip_codes - set(codes_by_zip))
+    if missing:
+        raise ValueError(f"{ZIP_TYPE_FILE_PATH.name} has no row for these ZIP codes: {missing}")
+
+
+
+    # 3B.3 Decide for each ZIP code. Blank means a standard ZIP code, and it
+    # stays. P and U are excluded. Anything else stops the file.
+    excluded = set()
+    for zip_code in sorted(nyc_zip_codes):
+        codes = codes_by_zip[zip_code]
+        if len(codes) != 1:
+            raise ValueError(f"ZIP code {zip_code} has more than one Classification in {ZIP_TYPE_FILE_PATH.name}: {sorted(codes)}")
+        code = next(iter(codes))
+        if code == "":
+            continue
+        if code not in ZIP_TYPE_EXCLUDED_CODES:
+            raise ValueError(f"ZIP code {zip_code} has the Classification {code!r}, and nobody has decided what to do with it.")
+        excluded.add(zip_code)
+    return excluded
 
 
 
@@ -736,12 +816,21 @@ def save_outputs(rows, numbers, source_last_updated, source_row_counts, table_zi
             "first_year": FIRST_YEAR,
             "last_year": LAST_YEAR,
             "zip_codes_in_table": len(table_zip_codes),
-            "zip_type_rule_enforced": bool(EXCLUDED_ZIP_CODES),
+            "zip_type_rule_enforced": True,
+            "zip_codes_excluded_by_type_rule": sorted(EXCLUDED_ZIP_CODES),
+            "zip_type_source": {
+                "name": "Free ZIP Code Database of Zip-Codes.com",
+                "file": ZIP_TYPE_FILE_PATH.name,
+                "excluded_classification_codes": ZIP_TYPE_EXCLUDED_CODES,
+                "credit": ZIP_TYPE_CREDIT,
+                "license_url": ZIP_TYPE_LICENSE_URL,
+            },
             "table_rows": len(rows),
             "table_columns": column_names,
             "cases": numbers,
             "checks_passed": [
                 "every case followed to its end, for every year, case type, and property type",
+                "every PLUTO ZIP code found in the ZIP type file, with one Classification code that is blank, P, or U",
                 "case types and unclassified add up to the total counted on its own, in every row",
                 "plus commercial is at least residential, in every ZIP code and year",
                 "saved file read back and equal to the rows in memory",
@@ -806,6 +895,8 @@ def main():
     try:
         print("Getting the ZIP code list from PLUTO ...")
         nyc_zip_codes = get_nyc_zip_codes()
+        print("Reading the ZIP code types ...")
+        EXCLUDED_ZIP_CODES.update(get_excluded_zip_codes(nyc_zip_codes))
         unknown_excluded = EXCLUDED_ZIP_CODES - nyc_zip_codes
         if unknown_excluded:
             raise ValueError(f"EXCLUDED_ZIP_CODES has ZIP codes that are not in the PLUTO list: {sorted(unknown_excluded)}")
@@ -841,8 +932,8 @@ def main():
 
 
     # 12.3 Print a short summary. Warn loudly if some cases have a case type
-    # that is not on the list of nine, or if the ZIP type rule is not
-    # enforced.
+    # that is not on the list of nine. Then print the ZIP type rule and the
+    # credit line for the ZIP code type data.
     print()
     print(f"Source files last updated: {source_last_updated}")
     print(f"Table saved to: {TABLE_PATH} ({len(rows):,} rows)")
@@ -854,8 +945,8 @@ def main():
         print("WARNING: some cases have a case type that is not on the list of nine. They are in the unclassified column:")
         for case_type, count in numbers["case_types_not_on_the_list_of_nine"].items():
             print(f"    {count:,}  {case_type}")
-    if not EXCLUDED_ZIP_CODES:
-        print("NOTE: the ZIP type rule (exclude P.O. box and company ZIP codes) is not enforced. EXCLUDED_ZIP_CODES is empty.")
+    print(f"ZIP type rule applied. ZIP codes excluded: {len(EXCLUDED_ZIP_CODES)} ({', '.join(sorted(EXCLUDED_ZIP_CODES)) or 'none'}).")
+    print(ZIP_TYPE_CREDIT)
     print("All checks passed. The saved table was read back and matches.")
 
 
