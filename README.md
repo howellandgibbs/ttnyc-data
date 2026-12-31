@@ -13,8 +13,9 @@ This repository holds the data work for Tenant Triage NYC. It uses public New Yo
 ### ZIP code table
 
 - `ziptable_build.py` builds the ZIP code table. It reads the Housing Court files shared by the Housing Data Coalition and the list of ZIP codes from the New York City Department of City Planning.
-- `ziptable.csv` is the ZIP code table. It has 4,340 rows: 217 ZIP codes, 10 years, and 2 property groups.
+- `ziptable.csv` is the ZIP code table. It has 4,280 rows: 214 ZIP codes, 10 years, and 2 property groups.
 - `ziptable_run.json` records the counts from the build, including how many cases were left out and why.
+- `zipcodes_com_free_nyc.csv` holds the rows of the Free ZIP Code Database of Zip-Codes.com for the ZIP codes of the table. The build reads it to leave out ZIP codes that are only Post Office boxes or belong to a single organization. ZIP Code data from Zip-Codes.com (https://www.zip-codes.com), licensed under CC BY 4.0.
 - `ziptable_column_profile.py` reads the table and writes a plain-text description of every column.
 
 ### Housing Court exploration scripts
